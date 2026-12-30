@@ -21,7 +21,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.4'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.5'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -51,7 +51,13 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   assert.equal(node('board').children.filter(e=>e.className.includes(' last')).length,3);
   node('speed').value='slow';node('speed').onchange();assert.equal(saved.prefs.speed,'slow');
   node('new').onclick();await Promise.resolve()
-  assert.equal(node('choices').children.length,3)
+  assert.equal(node('choices').children.length,2)
+  assert.equal(node('hint').textContent,'a3 → b4')
+  assert.equal(node('arrows').children[0].style.left,'6.25%')
+  node('flip').onclick();assert.equal(node('arrows').children[0].style.left,'93.75%')
+  node('flip').onclick()
+  node('choices').children[0].onclick();assert.equal(node('arrows').children[0].style.left,'31.25%')
+  node('hint').onclick();assert.equal(node('arrows').children[0].style.left,'6.25%')
   node('analyze').onclick();await Promise.resolve()
   assert.equal(node('analyze').textContent,'Interromper')
   node('analyze').onclick();assert(studies.at(-1).stopped)

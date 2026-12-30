@@ -1,7 +1,7 @@
-import {advice} from './coach.mjs?v=1.0.4';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.4';
-import {lessons} from './lessons.mjs?v=1.0.4';
-const VERSION='1.0.4', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {advice} from './coach.mjs?v=1.0.5';
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.5';
+import {lessons} from './lessons.mjs?v=1.0.5';
+const VERSION='1.0.5', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
@@ -19,6 +19,23 @@ const matches=(m,p)=>p.every((x,i)=>m.path[i]===x);
 const same=(a,b)=>a&&b&&a.path.join()===b.path.join()&&a.caps.join()===b.caps.join();
 function currentMoves(){return legal(state.board,state.side)}
 function isHuman(){return !reviewing&&(lesson!==null||mode==='local'||state.side===W)}
+function drawArrows(){
+ const layer=$('arrows')
+ layer.replaceChildren()
+ if(!analysis||thinking||finished||reviewing||!isHuman())return
+ const path=marked.length?marked:analysis.ranked[0].move.path
+ if(selected.some((v,i)=>v!==path[i]))return
+ const points=path.slice(Math.max(0,selected.length-1)).map(i=>flip?63-i:i)
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],dx=(b%8)-(a%8),dy=(b>>3)-(a>>3)
+  const arrow=document.createElement('span')
+  arrow.style.left=((a%8+.5)*12.5)+'%'
+  arrow.style.top=(((a>>3)+.5)*12.5)+'%'
+  arrow.style.width=(Math.hypot(dx,dy)*12.5)+'%'
+  arrow.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
+  layer.append(arrow)
+ }
+}
 function render(){
  const ms=currentMoves(),end=outcome(state,ms),choices=selected.length?ms.filter(m=>matches(m,selected)):[],targets=new Set(choices.map(m=>m.path[selected.length]).filter(x=>x!==undefined)),board=$('board'),preview=state.board.slice();
  const visualPath=animationPath.length?animationPath:selected;
@@ -26,10 +43,11 @@ function render(){
  for(const id of ['ranks','ranksRight'])$(id).replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent=flip?i+1:8-i;return e}));
  for(const id of ['files','filesTop'])$(id).replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent='abcdefgh'[flip?7-i:i];return e}));
  board.replaceChildren();
- for(let j=0;j<64;j++){let i=flip?63-j:j,p=preview[i],dark=(Math.floor(i/8)+i%8)%2,btn=document.createElement('button');btn.className='sq '+(dark?'dark':'light')+(selected.at(-1)===i?' selected':'')+(targets.has(i)?' target':'')+(marked.includes(i)?' reveal':'')+(last.includes(i)?' last':'')+(animationPath.length>1&&animationPath.at(-1)===i?' moving':'');btn.type='button';btn.dataset.square=i;btn.setAttribute('aria-label',square(i)+(p?(p>0?' branca':' vermelha')+(Math.abs(p)===2?' dama':' pedra'):''));btn.disabled=!dark;btn.onclick=()=>click(i);if(p){const piece=document.createElement('span');piece.className='piece '+(p>0?'white':'red')+(Math.abs(p)===2?' king':'');btn.append(piece)}board.append(btn)}
+ for(let j=0;j<64;j++){let i=flip?63-j:j,p=preview[i],dark=(Math.floor(i/8)+i%8)%2,btn=document.createElement('button');btn.className='sq '+(dark?'dark':'light')+(selected.at(-1)===i?' selected':'')+(targets.has(i)?' target':'')+(last.includes(i)?' last':'')+(animationPath.length>1&&animationPath.at(-1)===i?' moving':'');btn.type='button';btn.dataset.square=i;btn.setAttribute('aria-label',square(i)+(p?(p>0?' branca':' vermelha')+(Math.abs(p)===2?' dama':' pedra'):''));btn.disabled=!dark;btn.onclick=()=>click(i);if(p){const piece=document.createElement('span');piece.className='piece '+(p>0?'white':'red')+(Math.abs(p)===2?' king':'');btn.append(piece)}board.append(btn)}
+ drawArrows();
  $('blackCount').textContent=state.board.filter(p=>p<0).length+' peças';$('whiteCount').textContent=state.board.filter(p=>p>0).length+' peças';
- $('opponent').textContent=lesson!==null?'Adversário do exercício':mode==='ai'?'Computador':'Vermelhas';$('you').textContent=mode==='ai'?'Você':'Brancas';
- $('status').textContent=end?(end.winner===0?'Empate: '+end.reason:(end.winner===W?'Brancas':'Vermelhas')+' venceram'):reviewing?'Revisão da partida':animationPath.length?'Computador jogando…':thinking?'Calculando…':(state.side===W?'Brancas':'Vermelhas')+' a jogar'+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
+ $('opponent').textContent=lesson!==null?'Adversário do exercício':mode==='ai'?'Computador • Nível '+level:'Vermelhas';$('you').textContent=mode==='ai'?'Você':'Brancas';
+ $('status').textContent=end?(end.winner===0?'Empate: '+end.reason:(end.winner===W?'Brancas':'Vermelhas')+' venceram'):reviewing?'Revisão da partida':animationPath.length?'Computador jogando…':thinking?'Calculando…':(mode==='ai'&&state.side===W?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  $('flip').disabled=animationPath.length>0;$('undo').disabled=!trail.length||reviewing;$('hint').disabled=!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||thinking||!isHuman()||finished;
 }
@@ -73,6 +91,9 @@ function cancelTutor(clear=true){
  $('analyze').textContent='Analisar'
  if(clear){
   analysis=null
+  marked=[]
+  drawArrows()
+  for(const id of ['hint','alternatives','why','metrics'])$(id).hidden=true
   for(const id of ['choices','plan','alerts','line','analysisLabel'])$(id).replaceChildren()
   $('eval').hidden=true
  }
@@ -80,12 +101,20 @@ function cancelTutor(clear=true){
 function drawAdvice(r){
  analysis=r
  const best=r.ranked[0], info=advice(state,r)
- $('choices').replaceChildren(...r.ranked.slice(0,3).map((x,i)=>{
+ const title=m=>m.path.map(square).join(' → ')
+ $('hint').hidden=false
+ $('hint').textContent=title(best.move)
+ $('why').hidden=false
+ $('metrics').hidden=false
+ $('alternatives').hidden=r.ranked.length<2
+ $('choices').replaceChildren(...r.ranked.slice(1,3).map(x=>{
   const item=document.createElement('button')
-  item.textContent=(i+1)+'º  '+notation(x.move)+'    '+(i===0?'Recomendada':best.score===x.score?'Equivalente':grade(x.move,r).label)
-  item.onclick=()=>{marked=x.move.path;render()}
+  item.textContent=title(x.move)
+  item.onclick=()=>{marked=x.move.path;drawArrows()}
   return item
  }))
+ drawArrows()
+ if(lesson===null&&$('feedback').textContent==='Selecione uma peça para começar')say('')
  $('plan').textContent=info.plan
  $('alerts').replaceChildren()
  for(const [label,items,cls] of [['Oportunidade',info.opportunities,'gain'],['Atenção',info.risks,'risk']]){
@@ -112,6 +141,7 @@ function coach(deep=false){
  if(!isHuman()||finished||thinking||tab!=='game'||outcome(state))return
  cancelTutor(!deep)
  deepMode=deep
+ $('metrics').open=deep
  $('analyze').textContent=deep?'Interromper':'Analisar'
  $('analysisLabel').textContent=deep?'Aprofundando a análise…':'Calculando dicas…'
  const job=tutor=new Worker('./study.mjs?v='+VERSION,{type:'module'})
@@ -142,13 +172,21 @@ function click(i){if(thinking||finished||!isHuman()||outcome(state))return;const
  selected=ms.some(m=>m.path[0]===i)?[i]:[];marked=[];if(!selected.length&&state.board[i]*state.side>0)say(ms[0]?.caps.length?'Essa peça não pode cumprir a lei da maioria. Escolha uma peça que capture '+ms[0].caps.length+'.':'Essa peça não tem movimento disponível.');render()}
 function reset(board=initial()){stop();state=newState(board);trail=[];selected=[];last=[];marked=[];lessonMoves=0;finished=false;reviewing=false;$('eval').hidden=true;$('analysisLabel').textContent='';say(lesson===null?'Selecione uma peça para começar':lessons[lesson].task);persist();render();coach()}
 function openLesson(i){lesson=i;tabTo('game');reset(lessons[i].board);say(lessons[i].text+' '+lessons[i].task)}
-function tabTo(t){tab=t;if(t!=='game')cancelTutor();else if(!tutor&&!analysis)coach();document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='learn')renderLessons();if(t==='history')renderHistory()}
+function menu(open){
+ $('navigation').classList.toggle('expanded',open)
+ $('menu').setAttribute('aria-expanded',String(open))
+}
+$('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!=='true')
+const wide=matchMedia('(min-width: 761px)')
+$('alternatives').open=wide.matches
+wide.addEventListener?.('change',e=>{$('alternatives').open=e.matches;menu(false)})
+function tabTo(t){menu(false);tab=t;if(t!=='game')cancelTutor();else if(!tutor&&!analysis)coach();document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='learn')renderLessons();if(t==='history')renderHistory()}
 function renderLessons(){$('lessons').replaceChildren(...lessons.map((l,i)=>{const card=document.createElement('div');card.className='panel';const h=document.createElement('h2');h.textContent=l.title+(data.done.includes(i)?' ✓':'');const p=document.createElement('p');p.textContent=l.text;const b=document.createElement('button');b.textContent=data.done.includes(i)?'Praticar novamente':'Praticar';b.onclick=()=>openLesson(i);card.append(h,p,b);return card}))}
 function renderHistory(){const games=data.games.filter(g=>g.mode==='ai'),grades=games.flatMap(g=>g.moves.filter(m=>m.grade).map(m=>m.grade));$('stats').replaceChildren(...[['Partidas contra máquina',games.length],['Vitórias',games.filter(g=>g.winner===W).length],['Empates',games.filter(g=>g.winner===0).length],['Exercícios',data.done.length+' / '+lessons.length],['Jogadas boas ou melhores',grades.length?Math.round(100*grades.filter(g=>g==='Boa'||g==='Melhor').length/grades.length)+'%':'Sem dados']].map(([label,v])=>{const p=document.createElement('div');p.className='panel';const s=document.createElement('div');s.className='stat';s.textContent=v;p.append(s,label);return p}));$('games').replaceChildren(...data.games.slice(0,50).map(g=>{const p=document.createElement('div');p.className='panel';const text=document.createElement('p');text.textContent=new Date(g.date).toLocaleString('pt-BR')+' • '+(g.winner===0?'Empate':g.winner===W?'Brancas venceram':'Vermelhas venceram')+' • '+g.reason;const btn=document.createElement('button');btn.textContent='Rever lances';btn.onclick=()=>{stop();lesson=null;reviewing=true;finished=true;state=newState();trail=[];for(const t of g.moves){trail.push({before:state,...t});state=advance(state,t.move)}last=g.moves.at(-1)?.move.path||[];selected=[];marked=[];tabTo('game');say('Revisão: '+trail.map(t=>notation(t.move)+(t.grade?' ('+t.grade+')':'')).join(' · '));render()};p.append(text,btn);return p}))}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tabTo(b.dataset.tab));
-$('new').onclick=()=>{lesson=null;reset()};$('flip').onclick=()=>{flip=!flip;render()};$('hint').onclick=()=>{if(analysis){marked=analysis.ranked[0].move.path;render()}else if(!tutor)coach()};
+$('new').onclick=()=>{lesson=null;reset()};$('flip').onclick=()=>{flip=!flip;render()};$('hint').onclick=()=>{if(analysis){marked=[];drawArrows()}else if(!tutor)coach()};
 $('analyze').onclick=()=>{if(deepMode){cancelTutor(false);$('analysisLabel').textContent=$('analysisLabel').textContent.split(' • ').slice(0,3).join(' • ')+' • interrompida'}else coach(true)};
-$('speed').onchange=()=>{speed=$('speed').value;prefs()};$('level').onchange=()=>{level=+$('level').value;prefs()};$('mode').onchange=()=>{mode=$('mode').value;prefs();lesson=null;reset()};
+$('speed').onchange=()=>{speed=$('speed').value;prefs()};$('level').onchange=()=>{level=+$('level').value;prefs();$('opponent').textContent=lesson!==null?'Adversário do exercício':mode==='ai'?'Computador • Nível '+level:'Vermelhas'};$('mode').onchange=()=>{mode=$('mode').value;prefs();lesson=null;reset()};
 $('undo').onclick=()=>{if(!trail.length)return;stop();let t=trail.pop();if(mode==='ai'&&lesson===null&&t.before.side!==W&&trail.length)t=trail.pop();state=t.before;finished=false;selected=[];last=[];marked=[];say('Lance desfeito.');persist();render();coach()};
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='damas-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 let remote=null,reloading=false;const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};

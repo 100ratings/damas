@@ -14,3 +14,67 @@
 #line{white-space:pre-line;margin:10px 0;font-weight:550}
 #feedback:empty{display:none}
 @media(max-width:720px){aside{display:flex;flex-direction:column;min-width:0}.coach{order:-1}}
+/* Área de jogo e dicas */
+header{background:#224e32;color:white;position:relative;z-index:20;flex-wrap:nowrap;padding:calc(6px + var(--safe-top)) max(calc(16px + var(--safe-right)),(100% - 1060px)/2) 6px max(calc(16px + var(--safe-left)),(100% - 1060px)/2)}
+header button,header button.active{background:transparent;border:0;color:white;font-weight:600}
+header button:hover:not(:disabled),header button.active:hover{background:#ffffff20}
+header button.active{box-shadow:inset 0 -3px #f4f7eb;border-radius:0}
+.gear,#menu{font-size:22px;padding:5px 9px}
+#menu{display:none}
+main{padding-top:10px}
+.layout{grid-template-columns:minmax(0, min(620px, max(360px, 100dvh - 146px - var(--safe-top) - var(--safe-bottom)))) minmax(300px,410px);justify-content:center;gap:clamp(12px,2vw,28px)}
+.board-area{position:sticky;top:calc(6px + var(--safe-top))}
+.player{padding:5px 0;font-size:15px;flex-wrap:wrap;gap:5px}
+#status{background:none;border:0;padding:0;color:#386145;font-size:14px}
+#status:before{content:'• ';color:#52675b}
+.count{font-size:13px}
+#arrows{grid-area:2/2;position:relative;pointer-events:none;z-index:4;margin:3px;container-type:inline-size}
+#arrows span{position:absolute;transform-origin:0 0;height:0;filter:drop-shadow(0 1px 1px #56350065);opacity:.91}
+#arrows span:before,#arrows span:after{content:'';position:absolute;background:#ffd32c;transform:translateY(-50%)}
+#arrows span:before{left:0;right:2.9cqw;height:1.15cqw;border-radius:5px}
+#arrows span:after{right:0;width:3.6cqw;height:4.2cqw;clip-path:polygon(0 0,100% 50%,0 100%)}
+aside{min-width:0;display:flex;flex-direction:column;gap:9px;padding-top:26px}
+aside .panel{margin:0}
+.coach{order:0;padding:14px}
+.coach-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.coach h2{font-size:19px;margin:0}
+.coach h3{font-size:15px;margin:12px 0 4px}
+#feedback{font-size:13px;color:#405c48;margin:5px 0}
+#hint{margin:8px 0 4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;width:100%;text-align:left;font-weight:700;font-size:21px;overflow-wrap:anywhere;color:#194a28;background:#e1efdd;border-color:#b6d1b5}
+#hint:after{content:'Recomendada';font-size:13px}
+#plan{font-size:15px}
+aside summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:38px}
+aside summary::-webkit-details-marker{display:none}
+aside summary:after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
+aside details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
+.fold{padding:4px 14px}
+.fold .fields,.fold .moves{margin:8px 0}
+#alternatives,#metrics{margin-top:6px;border-top:1px solid #d8ded2}
+#metrics summary{font-size:14px;color:#37583e}
+#choices{margin:0;gap:6px}
+#choices button,#choices button:first-child{background:white;color:var(--ink);font-size:15px;font-weight:500;min-height:38px}
+#choices button:hover{background:#edf3e9}
+.play-actions{order:3;display:grid;grid-template-columns:auto auto auto}
+.play-actions button{padding:8px 5px;font-weight:600}
+#analysisLabel:empty{display:none}
+@media(min-width:761px) and (max-height:800px){
+ aside{padding-top:4px;gap:6px}.coach{padding:10px 12px}.coach h3{margin:6px 0 2px}
+ #plan{font-size:14px}#choices{grid-template-columns:1fr 1fr}aside summary{min-height:32px}
+}
+@media(max-width:760px){
+ header{gap:4px;padding-top:calc(3px + var(--safe-top));padding-bottom:3px}
+ .brand{margin-right:auto}#menu{display:block}
+ nav{display:none;position:absolute;top:100%;right:0;left:0;background:#224e32;padding:5px 10px 10px;justify-content:center}
+ nav.expanded{display:flex}
+ .layout{display:flex;flex-direction:column;align-items:stretch;gap:5px;max-width:530px;margin:auto}
+ .board-area{position:static;width:100%;max-width:clamp(288px,calc(100dvh - 385px - var(--safe-top) - var(--safe-bottom)),530px);margin:auto}
+ main{padding-top:4px;padding-inline:calc(9px + var(--safe-left)) calc(9px + var(--safe-right))}
+ .player{font-size:14px;padding:3px 0}.count,#status{font-size:12px}.disc{width:16px}
+ aside{padding:0;gap:7px}.coach{padding:8px 11px}.coach h2{font-size:17px}.coach h3{display:none}
+ #analyze{font-size:14px;padding:5px 10px;min-height:34px}
+ #hint{font-size:18px;min-height:37px;margin:5px 0;padding:6px 10px}
+ #plan{font-size:14px;line-height:1.35}#choices{grid-template-columns:1fr 1fr}
+ #alternatives,#metrics{margin:4px 0 0}aside summary{font-size:14px;min-height:34px}
+ .play-actions{order:0;font-size:14px}.fold{order:1}
+ #analysisLabel{margin:3px 0 0;font-size:11px}
+}
