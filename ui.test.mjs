@@ -21,12 +21,20 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.3'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.4'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
  globalThis.clearTimeout=id=>timers.delete(id);
- globalThis.Worker=class{postMessage(d){queueMicrotask(()=>this.onmessage({data:{id:d.id,chosen:legal(d.state.board,d.state.side)[0]}}))}terminate(){}};
+ const studies=[]
+ globalThis.Worker=class{postMessage(d){
+ if('deep' in d){
+ studies.push(this)
+ const ranked=legal(d.state.board,d.state.side).map(move=>({move,line:[move],score:0}))
+ queueMicrotask(()=>this.onmessage({data:{ranked,depth:1,nodes:7,done:!d.deep}}))
+ return
+ }
+ queueMicrotask(()=>this.onmessage({data:{id:d.id,chosen:legal(d.state.board,d.state.side)[0]}}))}terminate(){this.stopped=true}};
  function tick(ms){const target=clock+ms;while(true){const items=[...timers].filter(([,t])=>t.at<=target).sort((a,b)=>a[1].at-b[1].at);if(!items.length)break;const [id,t]=items[0];timers.delete(id);clock=t.at;t.fn()}clock=target}
  const labels=id=>node(id).children.map(e=>String(e.textContent)).join('');
  try{
@@ -42,10 +50,17 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   assert.deepEqual(saved.current.last,[at('g7'),at('e5'),at('c3')]);
   assert.equal(node('board').children.filter(e=>e.className.includes(' last')).length,3);
   node('speed').value='slow';node('speed').onchange();assert.equal(saved.prefs.speed,'slow');
-  node('new').onclick();
+  node('new').onclick();await Promise.resolve()
+  assert.equal(node('choices').children.length,3)
+  node('analyze').onclick();await Promise.resolve()
+  assert.equal(node('analyze').textContent,'Interromper')
+  node('analyze').onclick();assert(studies.at(-1).stopped)
+  node('analyze').onclick();await Promise.resolve()
+  const old=studies.at(-1)
+  
   node('board').querySelector('[data-square="'+at('a3')+'"]').onclick();
   node('board').querySelector('[data-square="'+at('b4')+'"]').onclick();
-  await Promise.resolve();const count=animations.length;tick(2799);assert.equal(animations.length,count);
+  assert(old.stopped);old.onmessage({data:{error:true}});assert.equal(node("choices").children.length,0);await Promise.resolve();const count=animations.length;tick(2799);assert.equal(animations.length,count);
   node('undo').onclick();tick(6000);assert.equal(animations.length,count);assert.deepEqual(saved.current.state.board,initial());
  }finally{globalThis.setTimeout=real.setTimeout;globalThis.clearTimeout=real.clearTimeout;Date.now=real.now;globalThis.fetch=real.fetch}
 });

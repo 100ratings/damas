@@ -1,6 +1,6 @@
 # Damas | Escola de jogo
 
-PWA estática em português para praticar damas brasileiras de 64 casas. Serve-se a raiz por HTTP (por exemplo, `python -m http.server 8000`), sem dependências nem servidor de aplicação. Testes: `node --test engine.test.mjs ui.test.mjs`.
+PWA estática em português para praticar damas brasileiras de 64 casas. Serve-se a raiz por HTTP (por exemplo, `python -m http.server 8000`), sem dependências nem servidor de aplicação. Testes: `node --test *.test.mjs`.
 
 ## Motor e decisões
 
@@ -10,7 +10,11 @@ Regras de movimento baseadas em [CBJD (2013)](https://midiasstoragesec.blob.core
 
 Alternativas avaliadas: [pydraughts](https://github.com/AttackingOrDefending/pydraughts) (MIT, biblioteca Python com suporte Brasileiro, não é um motor de força independente para navegador); Scan e Kingsrow internacional (não são diretamente uma solução Brasileira 8x8 estática). Preferimos motor próprio sem dependências para funcionar offline. Uma comparação independente com pydraughts e testes de força são etapas futuras.
 
-Professor antes do lance sugere alternativa quando a estimativa perde valor, com confirmação opcional; depois do lance informa sua classificação sem pedir confirmação. Dicas em três níveis. Curso inicial de 12 exercícios autorais; módulos avançados e revisão interativa lance a lance são futuras melhorias.
+O professor inicia automaticamente a cada turno humano. Dicas destaca o primeiro lance e cada opção mostra seu próprio percurso ao toque. Analisar usa uma busca independente do adversário, sem teto de tempo ou profundidade, com extensão de tomadas e verificação de empates a cada posição. Interromper mantém a última profundidade completa. Jogar ou sair da aba encerra a busca. Uma vitória calculada ou árvore resolvida também permite parar. O processamento prolongado pode consumir bateria.
+
+Os avisos descrevem variantes possíveis, não cobrem todos os golpes. O reconhecimento inicial inclui combinações diretas 2×1 e 3×2 com entrega identificada, tomadas em cadeia e coroações. Referência de nomenclatura: [ABC do jogo de damas](https://www.damasciencias.com.br/biblioteca_virtual/livros-pdf/abc_jogo_de_damas_1.pdf).
+
+Curso inicial de 12 exercícios autorais; módulos avançados e revisão interativa lance a lance são futuras melhorias.
 
 Interface de autoria própria com referência de paleta verde, peças brancas/vermelhas; nenhum código ou ativo do PlayOK redistribuído. O RAR continha Damas.html e recursos salvos da página, inclusive scripts externos. A PWA usa viewport-fit=cover, safe-area insets, standalone, ícones PNG, shell offline e verificação de atualização apenas na inicialização real ou clique manual. A versão remota é consultada sem cache, com proteção contra loop e armazenamento local preservado. Testar Safari instalado no iPhone real e propagação de versões do Pages.
 
@@ -18,4 +22,4 @@ Interface de autoria própria com referência de paleta verde, peças brancas/ve
 
 GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). URL esperada: https://100ratings.github.io/damas/
 
-Versão 1.0.3. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.
+Versão 1.0.4. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.

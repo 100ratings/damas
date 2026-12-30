@@ -4,3 +4,13 @@
 .sq.moving{z-index:10}.sq.moving .piece{z-index:10}
 
 @media(max-width:720px){.board-frame{grid-template-columns:12px minmax(0,1fr) 12px;grid-template-rows:16px auto 16px;gap:0 2px}.rank-labels span,.file-labels span{font-size:11px}}
+#choices{display:grid;gap:4px;margin:10px 0}
+#choices button{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;min-height:36px}
+#choices button:first-child{background:#e2efdf;color:#245c3b;font-weight:650}
+#plan,#alerts,#line{line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+#alerts>div{padding:8px;border-radius:5px;margin-top:8px}
+.gain{background:#e2efdf;color:#225034}.risk{background:#fff1d1;color:#75420c}
+#alerts summary{cursor:pointer;font-size:13px;padding:5px}
+#line{white-space:pre-line;margin:10px 0;font-weight:550}
+#feedback:empty{display:none}
+@media(max-width:720px){aside{display:flex;flex-direction:column;min-width:0}.coach{order:-1}}
