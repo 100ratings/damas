@@ -1,6 +1,6 @@
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.1';
-import {lessons} from './lessons.mjs?v=1.0.1';
-const VERSION='1.0.1', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.2';
+import {lessons} from './lessons.mjs?v=1.0.2';
+const VERSION='1.0.2', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,teacher:'active',mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
