@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newState,position,initial,legal,at} from './engine.mjs';
+
+test('interface: coordenadas, espera, animação, velocidade e cancelamento',async()=>{
+ const nodes=new Map(),animations=[];let clock=0,nextId=0;const timers=new Map();
+ class El{
+  constructor(){this.children=[];this.dataset={};this.style={};this.classList={toggle(){}};this.value='';this.textContent='';this.hidden=false;}
+  replaceChildren(...children){this.children=children}
+  append(...children){this.children.push(...children)}
+  setAttribute(){}
+  querySelector(s){if(s==='.piece')return this.children.find(e=>e.className?.includes('piece'));return this.children.find(e=>String(e.dataset.square)===s.split('"')[1])}
+  getBoundingClientRect(){const i=Number(this.dataset.square)||0;return {left:i%8*40,top:(i>>3)*40,width:40}}
+  animate(frames,opts){animations.push({frames,opts});return {cancel(){}}}
+ }
+ const node=id=>{if(!nodes.has(id))nodes.set(id,new El());return nodes.get(id)};
+ const real={setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,now:Date.now,fetch:globalThis.fetch};
+ globalThis.document={getElementById:node,createElement:()=>new El(),querySelectorAll:()=>[]};
+ globalThis.Option=class{constructor(text,value){this.textContent=text;this.value=value}};
+ const start=newState(position({g7:-1,f6:1,d4:1,a1:1}),-1);
+ let saved={prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
+ globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
+ Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.1'})});
+ globalThis.matchMedia=()=>({matches:false});
+ Date.now=()=>clock;
+ globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
+ globalThis.clearTimeout=id=>timers.delete(id);
+ globalThis.Worker=class{postMessage(d){queueMicrotask(()=>this.onmessage({data:{id:d.id,chosen:legal(d.state.board,d.state.side)[0]}}))}terminate(){}};
+ function tick(ms){const target=clock+ms;while(true){const items=[...timers].filter(([,t])=>t.at<=target).sort((a,b)=>a[1].at-b[1].at);if(!items.length)break;const [id,t]=items[0];timers.delete(id);clock=t.at;t.fn()}clock=target}
+ const labels=id=>node(id).children.map(e=>String(e.textContent)).join('');
+ try{
+  await import('./app.mjs');await Promise.resolve();
+  assert.equal(labels('ranks'),'87654321');assert.equal(labels('files'),'abcdefgh');
+  node('flip').onclick();assert.equal(labels('ranks'),'12345678');assert.equal(labels('files'),'hgfedcba');
+  node('flip').onclick();tick(1499);assert.equal(animations.length,0);
+  tick(1);assert.equal(animations.length,1);assert.equal(animations[0].opts.duration,300);
+  assert.equal(node('status').textContent,'Computador jogando…');
+  tick(300);assert.equal(animations.length,2);
+  tick(300);assert.equal(saved.current.state.side,1);
+  assert.equal(saved.current.state.board[at('c3')],-1);
+  assert.deepEqual(saved.current.last,[at('g7'),at('e5'),at('c3')]);
+  assert.equal(node('board').children.filter(e=>e.className.includes(' last')).length,3);
+  node('speed').value='slow';node('speed').onchange();assert.equal(saved.prefs.speed,'slow');
+  node('new').onclick();
+  node('board').querySelector('[data-square="'+at('a3')+'"]').onclick();
+  node('board').querySelector('[data-square="'+at('b4')+'"]').onclick();
+  await Promise.resolve();const count=animations.length;tick(2799);assert.equal(animations.length,count);
+  node('undo').onclick();tick(6000);assert.equal(animations.length,count);assert.deepEqual(saved.current.state.board,initial());
+ }finally{globalThis.setTimeout=real.setTimeout;globalThis.clearTimeout=real.clearTimeout;Date.now=real.now;globalThis.fetch=real.fetch}
+});

@@ -1,6 +1,6 @@
 # Damas | Escola de jogo
 
-PWA estática em português para praticar damas brasileiras de 64 casas. Serve-se a raiz por HTTP (por exemplo, `python -m http.server 8000`), sem dependências nem servidor de aplicação. Testes: `node --test engine.test.mjs`.
+PWA estática em português para praticar damas brasileiras de 64 casas. Serve-se a raiz por HTTP (por exemplo, `python -m http.server 8000`), sem dependências nem servidor de aplicação. Testes: `node --test engine.test.mjs ui.test.mjs`.
 
 ## Motor e decisões
 
@@ -18,4 +18,4 @@ Interface de autoria própria com referência de paleta verde, peças brancas/ve
 
 GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). URL esperada: https://100ratings.github.io/damas/
 
-Versão 1.0.0.
+Versão 1.0.1. Coordenadas nas margens, com inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque amarelo de todo o percurso. Respeita preferência de movimento reduzido.
