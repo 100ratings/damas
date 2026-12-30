@@ -1,10 +1,10 @@
-import {advice} from './coach.mjs?v=1.0.5';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.5';
-import {lessons} from './lessons.mjs?v=1.0.5';
-const VERSION='1.0.5', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {advice} from './coach.mjs?v=1.0.6';
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.6';
+import {lessons} from './lessons.mjs?v=1.0.6';
+const VERSION='1.0.6', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
-try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(data))}catch{}};
 let state=newState(),trail=[],selected=[],flip=false,analysis=null,marked=[],last=[],lesson=null,lessonMoves=0,worker=null,serial=0,thinking=false,finished=false,tab='game',reviewing=false,animationPath=[],aiTimer=null,animationHandle=null;
 let mode=data.prefs.mode,level=+data.prefs.level,speed=['fast','normal','slow'].includes(data.prefs.speed)?data.prefs.speed:'normal';
@@ -51,7 +51,7 @@ function render(){
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  $('flip').disabled=animationPath.length>0;$('undo').disabled=!trail.length||reviewing;$('hint').disabled=!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||thinking||!isHuman()||finished;
 }
-function grade(m,r){const best=r.ranked[0],actual=r.ranked.find(x=>same(x.move,m));if(!actual)return {label:'Legal',loss:0};const loss=Math.max(0,best.score-actual.score);return {label:loss<=5?'Melhor':loss<=25?'Boa':loss<=65?'Imprecisão':loss<=140?'Erro':'Erro grave',loss}}
+function grade(m,r){const best=r.ranked[0],actual=r.ranked.find(x=>same(x.move,m));if(!actual)return {label:'Legal',loss:0};const loss=Math.max(0,best.score-actual.score);return {label:loss<=5?'Melhor':loss<=25?'Boa':loss<=65?'Imprecisão':loss<=140?'Ruim':'Muito ruim',loss}}
 function commit(m,g=null){cancelTutor();const before=state;state=advance(state,m);trail.push({before,move:m,grade:g?.label||null});last=[...new Set(m.path)];selected=[];marked=[];analysis=null;const end=outcome(state);if(lesson!==null){lessonMoves++;const solved=g?g.loss<=25:true;if(solved){if(!data.done.includes(lesson))data.done.push(lesson);save();say('Exercício concluído! '+(g?.label||'Jogada legal')+'. Volte a Aprender para seguir.');finished=true}else{say('Tente novamente: compare a resposta do adversário.');state=before;trail.pop();last=[];lessonMoves--}render();if(!finished)coach();return}
  if(end&&!finished){finished=true;data.games.unshift({date:new Date().toISOString(),winner:end.winner,reason:end.reason,mode,level,moves:trail.map(t=>({move:t.move,grade:t.grade}))});save()}
  persist();render();if(!end&&mode==='ai'&&state.side!==W)startComputer();else if(!end)coach()
