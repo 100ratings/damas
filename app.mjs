@@ -1,6 +1,6 @@
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.2';
-import {lessons} from './lessons.mjs?v=1.0.2';
-const VERSION='1.0.2', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.3';
+import {lessons} from './lessons.mjs?v=1.0.3';
+const VERSION='1.0.3', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,teacher:'active',mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
@@ -22,8 +22,8 @@ function render(){
  const ms=currentMoves(),end=outcome(state,ms),choices=selected.length?ms.filter(m=>matches(m,selected)):[],targets=new Set(choices.map(m=>m.path[selected.length]).filter(x=>x!==undefined)),board=$('board'),preview=state.board.slice();
  const visualPath=animationPath.length?animationPath:selected;
  if(visualPath.length>1){preview[visualPath[0]]=0;preview[visualPath.at(-1)]=state.board[visualPath[0]]}
- $('ranks').replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent=flip?i+1:8-i;return e}));
- $('files').replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent='abcdefgh'[flip?7-i:i];return e}));
+ for(const id of ['ranks','ranksRight'])$(id).replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent=flip?i+1:8-i;return e}));
+ for(const id of ['files','filesTop'])$(id).replaceChildren(...Array.from({length:8},(_,i)=>{const e=document.createElement('span');e.textContent='abcdefgh'[flip?7-i:i];return e}));
  board.replaceChildren();
  for(let j=0;j<64;j++){let i=flip?63-j:j,p=preview[i],dark=(Math.floor(i/8)+i%8)%2,btn=document.createElement('button');btn.className='sq '+(dark?'dark':'light')+(selected.at(-1)===i?' selected':'')+(targets.has(i)?' target':'')+(marked.includes(i)?' reveal':'')+(last.includes(i)?' last':'')+(animationPath.length>1&&animationPath.at(-1)===i?' moving':'');btn.type='button';btn.dataset.square=i;btn.setAttribute('aria-label',square(i)+(p?(p>0?' branca':' vermelha')+(Math.abs(p)===2?' dama':' pedra'):''));btn.disabled=!dark;btn.onclick=()=>click(i);if(p){const piece=document.createElement('span');piece.className='piece '+(p>0?'white':'red')+(Math.abs(p)===2?' king':'');btn.append(piece)}board.append(btn)}
  $('blackCount').textContent=state.board.filter(p=>p<0).length+' peças';$('whiteCount').textContent=state.board.filter(p=>p>0).length+' peças';

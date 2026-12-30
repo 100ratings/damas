@@ -21,7 +21,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.2'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.3'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -31,8 +31,8 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  const labels=id=>node(id).children.map(e=>String(e.textContent)).join('');
  try{
   await import('./app.mjs');await Promise.resolve();
-  assert.equal(labels('ranks'),'87654321');assert.equal(labels('files'),'abcdefgh');
-  node('flip').onclick();assert.equal(labels('ranks'),'12345678');assert.equal(labels('files'),'hgfedcba');
+  for(const id of ['ranks','ranksRight'])assert.equal(labels(id),'87654321');for(const id of ['files','filesTop'])assert.equal(labels(id),'abcdefgh');
+  node('flip').onclick();for(const id of ['ranks','ranksRight'])assert.equal(labels(id),'12345678');for(const id of ['files','filesTop'])assert.equal(labels(id),'hgfedcba');
   node('flip').onclick();tick(1499);assert.equal(animations.length,0);
   tick(1);assert.equal(animations.length,1);assert.equal(animations[0].opts.duration,300);
   assert.equal(node('status').textContent,'Computador jogando…');
