@@ -1,0 +1,21 @@
+# Damas | Escola de jogo
+
+PWA estática em português para praticar damas brasileiras de 64 casas. Serve-se a raiz por HTTP (por exemplo, `python -m http.server 8000`), sem dependências nem servidor de aplicação. Testes: `node --test engine.test.mjs`.
+
+## Motor e decisões
+
+Motor próprio em JavaScript, rodando em Web Worker, com negamax, poda alfa-beta, aprofundamento iterativo, cache de busca e extensão de capturas. Avaliação heurística por material, centro, avanço e apoio. Oito níveis limitam tempo/profundidade e introduzem variação nos mais fáceis. Não há rating Elo validado nem base de finais. O motor usa uma estimativa posicional, não uma prova da melhor jogada; a pesquisa interna não acompanha todas as regras históricas de empate.
+
+Regras de movimento baseadas em [CBJD (2013)](https://midiasstoragesec.blob.core.windows.net/001/2019/04/cbjd-regras-damas-010113.pdf), empates de competição consultados em [CBD CODEX 2020, art. 59](https://ratingdamas.org/assets/pdf/CODEX_2020.pdf). Implementados: repetição tripla, 20 lances de dama por jogador, finais simples com 2 ou 5 lances, final com dama solitária na grande diagonal. A condição especial de bloqueio de pedras do artigo 59-F e arbitragem/relógios não estão implementadas; a contagem de finais é automatizada e simplificada.
+
+Alternativas avaliadas: [pydraughts](https://github.com/AttackingOrDefending/pydraughts) (MIT, biblioteca Python com suporte Brasileiro, não é um motor de força independente para navegador); Scan e Kingsrow internacional (não são diretamente uma solução Brasileira 8x8 estática). Preferimos motor próprio sem dependências para funcionar offline. Uma comparação independente com pydraughts e testes de força são etapas futuras.
+
+Professor antes do lance sugere alternativa quando a estimativa perde valor, com confirmação opcional; depois do lance informa sua classificação sem pedir confirmação. Dicas em três níveis. Curso inicial de 12 exercícios autorais; módulos avançados e revisão interativa lance a lance são futuras melhorias.
+
+Interface de autoria própria com referência de paleta verde, peças brancas/vermelhas; nenhum código ou ativo do PlayOK redistribuído. O RAR continha Damas.html e recursos salvos da página, inclusive scripts externos. A PWA usa viewport-fit=cover, safe-area insets, standalone, ícones PNG, shell offline e verificação de atualização apenas na inicialização real ou clique manual. A versão remota é consultada sem cache, com proteção contra loop e armazenamento local preservado. Testar Safari instalado no iPhone real e propagação de versões do Pages.
+
+## Publicação
+
+GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). URL esperada: https://100ratings.github.io/damas/
+
+Versão 1.0.0.
