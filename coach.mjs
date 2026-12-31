@@ -1,4 +1,4 @@
-import {legal,advance,outcome,evaluate,notation,square,play,at} from './engine.mjs?v=2.0.0';
+import {legal,advance,outcome,evaluate,notation,square,play,at} from './engine.mjs?v=2.0.1';
 
 // Full windows at the root keep alternative scores comparable.
 // Only complete iterations replace the displayed advice.

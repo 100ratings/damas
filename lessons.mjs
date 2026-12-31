@@ -1,4 +1,4 @@
-import {position} from './engine.mjs?v=2.0.0';
+import {position} from './engine.mjs?v=2.0.1';
 const L=(title,text,pieces,task,target,solution)=>({target,solution,title,text,board:position(pieces),task});
 export const lessons=[
 L('01. Primeiro movimento','A pedra branca anda para cima, uma casa diagonal por vez. As vermelhas avançam no sentido oposto.',{c3:1,h6:-1},'Encontre uma jogada legal'),

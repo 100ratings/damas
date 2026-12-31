@@ -1,8 +1,8 @@
-import {renderDraw} from './draw.mjs?v=2.0.0'
-import {advice} from './coach.mjs?v=2.0.0';
-import {levels,migrateLevel,W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=2.0.0';
-import {lessons} from './lessons.mjs?v=2.0.0';
-const VERSION='2.0.0', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {renderDraw} from './draw.mjs?v=2.0.1'
+import {advice} from './coach.mjs?v=2.0.1';
+import {levels,migrateLevel,W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=2.0.1';
+import {lessons} from './lessons.mjs?v=2.0.1';
+const VERSION='2.0.1', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=levels.map(l=>l.name)
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved){
