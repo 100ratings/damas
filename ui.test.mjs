@@ -20,10 +20,10 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  globalThis.document={getElementById:node,createElement:()=>new El(),querySelectorAll:()=>[]};
  globalThis.Option=class{constructor(text,value){this.textContent=text;this.value=value}};
  const start=newState(position({g7:-1,f6:1,d4:1,a1:1}),-1);
- let saved={games:[{moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:3,teacher:'off',starter:'human'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
+ let saved={games:[{level:7,moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:8,teacher:'off',starter:'human'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.11'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'2.0.0'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -41,6 +41,8 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  const labels=id=>node(id).children.map(e=>String(e.textContent)).join('');
  try{
   await import('./app.mjs');await Promise.resolve();
+  assert.equal(node('level').children.length,5)
+  assert.equal(+node('level').value,5)
   for(const id of ['ranks','ranksRight'])assert.equal(labels(id),'87654321');for(const id of ['files','filesTop'])assert.equal(labels(id),'abcdefgh');
   node('flip').onclick();for(const id of ['ranks','ranksRight'])assert.equal(labels(id),'12345678');for(const id of ['files','filesTop'])assert.equal(labels(id),'hgfedcba');
   node('flip').onclick();tick(1499);assert.equal(animations.length,0);
@@ -48,7 +50,10 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   assert.equal(node('status').textContent,'Computador jogando…');
   tick(300);assert.equal(animations.length,2);
   tick(300);assert.equal(saved.current.state.side,1);assert.deepEqual(saved.games[0].moves.map(x=>x.grade),['Ruim','Muito ruim']);
-  assert.equal(saved.current.state.board[at('c3')],-1);
+  assert.equal(saved.current.state.board[at('c3')],-1)
+  assert.equal(saved.levelScale,5)
+  assert.equal(saved.games[0].originalLevel,7)
+  assert.equal(saved.games[0].level,4)
   assert.deepEqual(saved.current.last,[at('g7'),at('e5'),at('c3')]);
   assert.equal(node('board').children.filter(e=>e.className.includes(' last')).length,3);
   node('speed').value='slow';node('speed').onchange();assert.equal(saved.prefs.speed,'slow');

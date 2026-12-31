@@ -1,4 +1,4 @@
-import {key,outcome} from './engine.mjs?v=1.0.11'
+import {key,outcome} from './engine.mjs?v=2.0.0'
 
 function material(board,side){
  const labels=[]

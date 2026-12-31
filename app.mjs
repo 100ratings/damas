@@ -1,12 +1,22 @@
-import {renderDraw} from './draw.mjs?v=1.0.11'
-import {advice} from './coach.mjs?v=1.0.11';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.11';
-import {lessons} from './lessons.mjs?v=1.0.11';
-const VERSION='1.0.11', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
-const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
+import {renderDraw} from './draw.mjs?v=2.0.0'
+import {advice} from './coach.mjs?v=2.0.0';
+import {levels,migrateLevel,W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=2.0.0';
+import {lessons} from './lessons.mjs?v=2.0.0';
+const VERSION='2.0.0', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+const names=levels.map(l=>l.name)
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
-try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved){
+ data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}
+ if(saved.levelScale!==5){
+  data.prefs.level=migrateLevel(data.prefs.level)
+  for(const game of data.games)if(game.level!=null){
+   game.originalLevel=game.level
+   game.level=migrateLevel(game.level)
+  }
+ }
+}}catch{}
 const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(data))}catch{}};
+data.levelScale=5
 let state=newState(),trail=[],selected=[],flip=false,analysis=null,last=[],lesson=null,lessonMoves=0,worker=null,serial=0,thinking=false,finished=false,tab='game',reviewing=false,animationPath=[],aiTimer=null,animationHandle=null;
 let mode=data.prefs.mode,level=+data.prefs.level,speed=['fast','normal','slow'].includes(data.prefs.speed)?data.prefs.speed:'normal';
 let starter=data.prefs.starter||'alternate',human=W,resume,reviewMoves,reviewIndex,reviewStart
@@ -46,7 +56,7 @@ function render(){
  $('analyze').hidden=reviewing
  for(const id of ['mode','level','speed','starter'])$(id).disabled=reviewing
  renderDraw(state,end,$)
- $('status').textContent=reviewing?'Revisão da partida':end?resultTitle(end.winner):animationPath.length?'Computador jogando…':thinking?'Calculando…':(mode==='ai'&&state.side===human?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
+ $('status').textContent=reviewing?'Revisão da partida':end?resultTitle(end.winner):animationPath.length?'Computador jogando…':thinking?(level===5&&lesson===null?'Calculando • até 15 s':'Calculando…'):(mode==='ai'&&state.side===human?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  if(finished||end){deepMode=false;updateMode()}
  $('flip').disabled=animationPath.length>0;$('undo').disabled=!canUndo();$('hint').disabled=!analysis||!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||finished||(!deepMode&&(thinking||!isHuman()));
