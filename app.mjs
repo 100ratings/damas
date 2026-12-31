@@ -1,8 +1,8 @@
-import {renderDraw} from './draw.mjs?v=1.0.9'
-import {advice} from './coach.mjs?v=1.0.9';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.9';
-import {lessons} from './lessons.mjs?v=1.0.9';
-const VERSION='1.0.9', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {renderDraw} from './draw.mjs?v=1.0.10'
+import {advice} from './coach.mjs?v=1.0.10';
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.10';
+import {lessons} from './lessons.mjs?v=1.0.10';
+const VERSION='1.0.10', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}

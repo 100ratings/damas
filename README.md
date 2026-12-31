@@ -22,12 +22,16 @@ Interface de autoria própria com referência de paleta verde, peças brancas/ve
 
 GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). URL esperada: https://100ratings.github.io/damas/
 
-Versão 1.0.9. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.
+Versão 1.0.10. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.
 
-## Interface 1.0.9
+## Interface 1.0.10
 
 Professor ao lado do tabuleiro no desktop e abaixo no celular. Toque em uma opção para visualizar o percurso dourado, ou na recomendação para voltar à sugestão principal. O rastro verde marca o lance anterior. Lances e configurações ficam em seções recolhíveis.
 
 ## Contador de empate
 
 Abaixo do tabuleiro, a contagem mostra rodadas restantes e, quando os lados têm quantidades diferentes, as jogadas individuais. Toque no painel para ler a regra. O timer mais próximo tem prioridade e a repetição é expressa em ocorrências. As informações derivam dos mesmos contadores usados pelo motor, sem gravação adicional.
+
+### Professor ofensivo (1.0.10)
+
+A cada posição, o professor examina as respostas legais a cada lance, incluindo desvios da linha principal. Busca tomadas, coroações e contra-ataques e confere a recaptura imediata. Entre avaliações idênticas preserva primeiro empates resolvidos e depois prefere a iniciativa tática. O plano usa até nove meios-lances da linha principal e pode indicar sacrifício, saldo de peças, bloqueio e coroação. As armadilhas condicionais mostram uma possível defesa. A triagem tática curta não prova vantagem duradoura. A força dos oito níveis do adversário permanece inalterada.

@@ -60,3 +60,47 @@ test('alerta quando o adversário pode aplicar o Pulo do Gato',()=>{
  const line=run(advance(s,move)).ranked[0].line
  assert.match(advice(s,{ranked:[{move,line:[move,...line],score:-99994}]}).risks[0],/Golpe Pulo do Gato/)
 })
+
+import {probe,comparePlans} from './coach.mjs'
+test('armadilha lateral na abertura tem defesa distinta e contragolpe legal',()=>{
+ const s=newState(),move=legal(s.board,1).find(m=>notation(m)==='g3–f4')
+ const p=probe(s,move)
+ assert(!p.forced)
+ assert.equal(notation(p.example.b),'h6–g5')
+ assert.equal(notation(p.example.c),'f4×h6')
+ const t=advance(s,move)
+ assert(legal(t.board,-1).some(m=>notation(m)===notation(p.escape)))
+ const u=advance(t,p.example.b)
+ assert(legal(u.board,1).some(m=>notation(m)===notation(p.example.c)))
+ const v={move,line:[move,p.escape],score:0,probe:p}
+ const text=advice(s,{ranked:[v]}).opportunities.join(' ')
+ assert.match(text,/Armadilha possível.*evitar/)
+})
+test('a iniciativa só desempata avaliações iguais e preserva o empate comprovado',()=>{
+ const attack={score:0,initiative:100,solved:false}
+ for(const v of [{score:99993},{score:1},{score:0,solved:true}]){
+  const better={initiative:0,...v}
+  assert.equal([attack,better].sort(comparePlans)[0],better)
+ }
+ assert.equal([{score:0,initiative:1},attack].sort(comparePlans)[0],attack)
+})
+test('o plano do Napoleão explica o sacrifício e o saldo da troca',()=>{
+ const s=newState(lessons[12].board)
+ assert.match(advice(s,run(s)).plan,/Sacrifício em e5.*3 peças em troca de 2/)
+})
+test('Pulo do Gato identifica a coroação e a vantagem em peças',()=>{
+ const s=newState(lessons[14].board)
+ assert.match(advice(s,run(s)).plan,/Coroe em h8.*saldo de \+2/)
+})
+test('o professor prefere a rota de coroação que evita a derrota',()=>{
+ const s=newState(position({b6:1,d6:-1,h6:-1})),r=run(s)
+ assert.equal(notation(r.ranked[0].move),'b6–a7')
+ assert(r.ranked[0].probe.forced)
+ assert(r.ranked[0].probe.example.crown)
+ assert(r.ranked[1].score < -90000)
+})
+test('nenhuma armadilha é sugerida depois de uma repetição terminal',()=>{
+ const s=newState(),m=legal(s.board,1).find(x=>notation(x)==='g3–f4'),child=advance(s,m)
+ s.seen[key(child.board,-1)]=2
+ assert.equal(probe(s,m).priority,0)
+})
