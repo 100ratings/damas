@@ -31,3 +31,32 @@ test('análise contínua produz linhas legais e pontua repetição como empate',
   if(depth===5)throw Error('interromper')
  }),/interromper/)
 })
+
+import {lessons} from './lessons.mjs'
+import {namedTactic} from './coach.mjs'
+test('a análise termina aos 15 segundos mantendo a última iteração completa',()=>{
+ let now=0,last,done
+ study(newState(),true,r=>{
+  if(r.done)done=r
+  else if(r.ranked)last=r
+ },()=>now+=500)
+ assert(now>=15000&&now<=16000)
+ assert.deepEqual(done.ranked,last.ranked)
+})
+for(const l of lessons.slice(12))test(l.title+' nas duas orientações',()=>{
+ const s=newState(l.board),r=run(s),line=r.ranked[0].line
+ const title=l.title.slice(4)
+ assert(advice(s,r).opportunities[0].includes(title))
+ assert.equal(line[0].path.map(i=>'abcdefgh'[i%8]+(8-(i>>3))).join(''),l.target)
+ assert.equal(namedTactic(s,line.slice(0,4)),'')
+ const t=newState(l.board.slice().reverse().map(x=>-x),-1)
+ const invert=xs=>xs.map(i=>63-i)
+ const reversed=line.map(m=>({path:invert(m.path),caps:invert(m.caps)}))
+ assert(namedTactic(t,reversed).includes(title))
+})
+test('alerta quando o adversário pode aplicar o Pulo do Gato',()=>{
+ const s=newState(position({b4:1,c3:1,b2:1,d2:1,a1:1,g7:-1,b6:-1,e5:-1,f4:-1}),-1)
+ const move=legal(s.board,-1).find(m=>notation(m)==='b6–a5')
+ const line=run(advance(s,move)).ranked[0].line
+ assert.match(advice(s,{ranked:[{move,line:[move,...line],score:-99994}]}).risks[0],/Golpe Pulo do Gato/)
+})

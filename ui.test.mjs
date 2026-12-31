@@ -21,7 +21,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={games:[{moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.7'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.8'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -29,7 +29,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  const studies=[]
  globalThis.Worker=class{postMessage(d){
  if('deep' in d){
- studies.push(this)
+ this.deep=d.deep;studies.push(this)
  const ranked=legal(d.state.board,d.state.side).map(move=>({move,line:[move],score:0}))
  queueMicrotask(()=>this.onmessage({data:{ranked,depth:1,nodes:7,done:!d.deep}}))
  return
@@ -53,15 +53,26 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   node('new').onclick();await Promise.resolve()
   assert.equal(node('choices').children.length,2)
   assert.equal(node('hint').textContent,'a3 → b4')
-  assert.equal(node('arrows').children[0].style.left,'6.25%')
-  node('flip').onclick();assert.equal(node('arrows').children[0].style.left,'93.75%')
-  node('flip').onclick()
-  node('choices').children[0].onclick();assert.equal(node('arrows').children[0].style.left,'31.25%')
-  node('hint').onclick();assert.equal(node('arrows').children[0].style.left,'6.25%')
+  assert(!nodes.has('arrows'))
+  const selection=()=>node('board').children.find(e=>e.className.includes(' selected')).dataset.square
+  node('choices').children[0].onclick();assert.equal(selection(),at('c3'))
+  node('hint').onclick();assert.equal(selection(),at('a3'))
   node('analyze').onclick();await Promise.resolve()
-  assert.equal(node('analyze').textContent,'Interromper')
+  assert.equal(node('analyze').textContent,'Desativar análise')
   node('analyze').onclick();assert(studies.at(-1).stopped)
   node('analyze').onclick();await Promise.resolve()
+  const complete=studies.at(-1)
+  complete.onmessage({data:{done:true,nodes:100}})
+  assert(complete.stopped)
+  assert.equal(node('analyze').textContent,'Desativar análise')
+  const playOpening=()=>{
+   for(const sq of ['a3','b4'])node('board').querySelector('[data-square="'+at(sq)+'"]').onclick()
+  }
+  playOpening();await Promise.resolve();tick(4500);await Promise.resolve()
+  assert.notEqual(studies.at(-1),complete)
+  assert(studies.at(-1).deep)
+  node('undo').onclick();await Promise.resolve()
+  assert(studies.at(-1).deep)
   const old=studies.at(-1)
   
   node('board').querySelector('[data-square="'+at('a3')+'"]').onclick();

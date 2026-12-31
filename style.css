@@ -28,11 +28,6 @@ main{padding-top:10px}
 #status{background:none;border:0;padding:0;color:#386145;font-size:14px}
 #status:before{content:'• ';color:#52675b}
 .count{font-size:13px}
-#arrows{grid-area:2/2;position:relative;pointer-events:none;z-index:4;margin:3px;container-type:inline-size}
-#arrows span{position:absolute;transform-origin:0 0;height:0;filter:drop-shadow(0 1px 1px #56350065);opacity:.91}
-#arrows span:before,#arrows span:after{content:'';position:absolute;background:#ffd32c;transform:translateY(-50%)}
-#arrows span:before{left:0;right:2.9cqw;height:1.15cqw;border-radius:5px}
-#arrows span:after{right:0;width:3.6cqw;height:4.2cqw;clip-path:polygon(0 0,100% 50%,0 100%)}
 aside{min-width:0;display:flex;flex-direction:column;gap:9px;padding-top:26px}
 aside .panel{margin:0}
 .coach{order:0;padding:14px}
@@ -94,9 +89,37 @@ aside details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
 .draw-more{grid-column:2;grid-row:4;color:#27593a;text-decoration:underline}
 #drawStatus{grid-column:1;grid-row:4}
 #drawRule{padding:0 12px 10px;margin:0}
-@media(min-width:761px){.board-area:has(#drawBox:not([hidden])){position:static}}
 @media(max-width:480px){#drawBox summary{padding:7px 9px}#drawBox{font-size:13px}#drawStatus,.draw-more{font-size:12px}}
-@media(min-width:761px){
- .layout:has(#drawBox:not([hidden])){grid-template-columns:minmax(0,min(620px,max(360px,100dvh - 260px - var(--safe-top) - var(--safe-bottom)))) minmax(300px,410px)}
- .board-area:has(#drawBox:not([hidden]):not([open])){position:sticky}
+
+/* A área útil já desconta o cabeçalho e as margens do aparelho. */
+@supports (height: 1cqh) {
+ body:has(#game:not([hidden])){height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+ main:has(#game:not([hidden])){margin:0;width:100%;max-width:none;min-height:0;padding:4px calc(8px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(8px + var(--safe-left))}
+ #game{height:100%;container-type:size}
+ #game .layout{height:100%;display:grid;grid-template-columns:minmax(0,calc(100cqh - 48px)) clamp(310px,35cqw,490px);grid-template-rows:minmax(0,1fr);gap:clamp(8px,1.5cqw,22px);max-width:none}
+ #game .board-area{position:static;margin:0 auto;width:100%;max-width:none}
+ #game .player{padding:0;height:24px;flex-wrap:nowrap;font-size:14px}
+ #game .board-frame{grid-template-columns:16px minmax(0,1fr) 16px;grid-template-rows:16px auto 16px;gap:0}
+ #game aside{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 3px 0 0;gap:6px}
+ aside>*{flex:none}
+ #drawBox{order:-1;margin:0}
+ #analyze[aria-pressed=true]{color:white;background:#286e42}
+ .play-actions{order:0}
+ .fold{order:1}
+ #status{white-space:nowrap;overflow:auto;min-width:0}
+ .count{white-space:nowrap}
+ @media(max-width:760px) and (orientation:portrait), (max-width:580px){
+  #game .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px;max-width:600px}
+  #game .board-area{max-width:max(180px,calc(100cqh - 212px))}
+  #game .player{height:22px;font-size:13px}
+  #game .board-frame{grid-template-columns:12px minmax(0,1fr) 12px;grid-template-rows:12px auto 12px}
+  #game aside{padding:0}
+  #game .coach{padding:6px 9px}
+  #game #feedback{margin:2px 0}
+ }
+ @media(max-height:480px) and (min-width:581px){
+  #game .layout{grid-template-columns:minmax(0,calc(100cqh - 40px)) minmax(267px,45cqw)}
+  #game .player{height:20px;font-size:12px}
+  #game .count{display:none}
+ }
 }

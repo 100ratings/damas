@@ -10,11 +10,11 @@ Regras de movimento baseadas em [CBJD (2013)](https://midiasstoragesec.blob.core
 
 Alternativas avaliadas: [pydraughts](https://github.com/AttackingOrDefending/pydraughts) (MIT, biblioteca Python com suporte Brasileiro, não é um motor de força independente para navegador); Scan e Kingsrow internacional (não são diretamente uma solução Brasileira 8x8 estática). Preferimos motor próprio sem dependências para funcionar offline. Uma comparação independente com pydraughts e testes de força são etapas futuras.
 
-O professor inicia automaticamente a cada turno humano. Dicas destaca o primeiro lance e cada opção mostra seu próprio percurso ao toque. Analisar usa uma busca independente do adversário, sem teto de tempo ou profundidade, com extensão de tomadas e verificação de empates a cada posição. Interromper mantém a última profundidade completa. Jogar ou sair da aba encerra a busca. Uma vitória calculada ou árvore resolvida também permite parar. O processamento prolongado pode consumir bateria.
+O professor inicia automaticamente a cada turno humano. Dicas destaca o primeiro lance e o toque numa opção seleciona a peça de origem. Analisar usa uma busca independente do adversário, por até 15 segundos em cada turno humano até desativar ou encerrar a partida, com extensão de tomadas e verificação de empates a cada posição. Desativar mantém a última profundidade completa. Jogar ou sair da aba encerra a busca. Uma vitória calculada ou árvore resolvida também permite parar. O processamento prolongado pode consumir bateria.
 
 Os avisos descrevem variantes possíveis, não cobrem todos os golpes. O reconhecimento inicial inclui combinações diretas 2×1 e 3×2 com entrega identificada, tomadas em cadeia e coroações. Referência de nomenclatura: [ABC do jogo de damas](https://www.damasciencias.com.br/biblioteca_virtual/livros-pdf/abc_jogo_de_damas_1.pdf).
 
-Curso inicial de 12 exercícios autorais; módulos avançados e revisão interativa lance a lance são futuras melhorias.
+O curso tem 15 exercícios. Os três últimos treinam o primeiro lance de Napoleão, Requebrada e Pulo do Gato, com base nos diagramas 28 (adaptado), 31 e 34 do ABC acima. Os alertas com esses nomes exigem cinco lances com trajetórias correspondentes nas variantes calculadas. Aceitam translação e rotação de 180 graus. O reconhecimento é parcial e uma variante pode depender da resposta adversária.
 
 Interface de autoria própria com referência de paleta verde, peças brancas/vermelhas; nenhum código ou ativo do PlayOK redistribuído. O RAR continha Damas.html e recursos salvos da página, inclusive scripts externos. A PWA usa viewport-fit=cover, safe-area insets, standalone, ícones PNG, shell offline e verificação de atualização apenas na inicialização real ou clique manual. A versão remota é consultada sem cache, com proteção contra loop e armazenamento local preservado. Testar Safari instalado no iPhone real e propagação de versões do Pages.
 
@@ -22,9 +22,9 @@ Interface de autoria própria com referência de paleta verde, peças brancas/ve
 
 GitHub Pages: Settings > Pages > Deploy from a branch > main > / (root). URL esperada: https://100ratings.github.io/damas/
 
-Versão 1.0.7. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.
+Versão 1.0.8. Coordenadas nos quatro lados, com a mesma identificação de cada casa nos lados opostos e inversão ao girar o tabuleiro; velocidade do adversário configurável (mínimo de 450/1500/2800 ms de espera a partir do início do cálculo, animações de 180/300/500 ms por salto), destaque verde-claro original (#91ad67), sem borda, em todo o percurso. Respeita preferência de movimento reduzido.
 
-## Interface 1.0.7
+## Interface 1.0.8
 
 Professor ao lado do tabuleiro no desktop e abaixo no celular. Toque em uma opção para visualizar o percurso dourado, ou na recomendação para voltar à sugestão principal. O rastro verde marca o lance anterior. Lances e configurações ficam em seções recolhíveis.
 
