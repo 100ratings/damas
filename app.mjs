@@ -1,7 +1,8 @@
-import {advice} from './coach.mjs?v=1.0.6';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.6';
-import {lessons} from './lessons.mjs?v=1.0.6';
-const VERSION='1.0.6', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {renderDraw} from './draw.mjs?v=1.0.7'
+import {advice} from './coach.mjs?v=1.0.7';
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.7';
+import {lessons} from './lessons.mjs?v=1.0.7';
+const VERSION='1.0.7', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
@@ -47,6 +48,7 @@ function render(){
  drawArrows();
  $('blackCount').textContent=state.board.filter(p=>p<0).length+' peças';$('whiteCount').textContent=state.board.filter(p=>p>0).length+' peças';
  $('opponent').textContent=lesson!==null?'Adversário do exercício':mode==='ai'?'Computador • Nível '+level:'Vermelhas';$('you').textContent=mode==='ai'?'Você':'Brancas';
+ renderDraw(state,end,$)
  $('status').textContent=end?(end.winner===0?'Empate: '+end.reason:(end.winner===W?'Brancas':'Vermelhas')+' venceram'):reviewing?'Revisão da partida':animationPath.length?'Computador jogando…':thinking?'Calculando…':(mode==='ai'&&state.side===W?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  $('flip').disabled=animationPath.length>0;$('undo').disabled=!trail.length||reviewing;$('hint').disabled=!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||thinking||!isHuman()||finished;

@@ -78,3 +78,25 @@ aside details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
  .play-actions{order:0;font-size:14px}.fold{order:1}
  #analysisLabel{margin:3px 0 0;font-size:11px}
 }
+#drawBox{--tone:#31754e;font-size:14px;line-height:1.35;background:#fafbf5;border:1px solid #c7d2bf;border-left:4px solid var(--tone);border-radius:8px;margin-top:5px;overflow-wrap:anywhere}
+#drawBox[data-tone=orange]{--tone:#a44d00}
+#drawBox[data-tone=red]{--tone:#ac3024}
+#drawBox[data-tone=done]{--tone:#44574a}
+#drawBox summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;padding:9px 12px;list-style:none}
+#drawBox summary::-webkit-details-marker{display:none}
+.draw-head,#drawName,#drawTrack,#drawRepeat{grid-column:1/-1}
+.draw-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#drawCount{font-size:17px;font-variant-numeric:tabular-nums;color:var(--tone)}
+#drawTrack{height:5px;border-radius:4px;background:#e1e6da;overflow:hidden;margin:3px 0}
+#drawBar{display:block;height:100%;background:var(--tone)}
+#drawStatus,#drawRepeat,.draw-more{font-size:13px}
+#drawRepeat:empty{display:none}
+.draw-more{grid-column:2;grid-row:4;color:#27593a;text-decoration:underline}
+#drawStatus{grid-column:1;grid-row:4}
+#drawRule{padding:0 12px 10px;margin:0}
+@media(min-width:761px){.board-area:has(#drawBox:not([hidden])){position:static}}
+@media(max-width:480px){#drawBox summary{padding:7px 9px}#drawBox{font-size:13px}#drawStatus,.draw-more{font-size:12px}}
+@media(min-width:761px){
+ .layout:has(#drawBox:not([hidden])){grid-template-columns:minmax(0,min(620px,max(360px,100dvh - 260px - var(--safe-top) - var(--safe-bottom)))) minmax(300px,410px)}
+ .board-area:has(#drawBox:not([hidden]):not([open])){position:sticky}
+}
