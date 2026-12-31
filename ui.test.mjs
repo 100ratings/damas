@@ -21,7 +21,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={games:[{moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.8'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.9'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -68,7 +68,23 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   const playOpening=()=>{
    for(const sq of ['a3','b4'])node('board').querySelector('[data-square="'+at(sq)+'"]').onclick()
   }
-  playOpening();await Promise.resolve();tick(4500);await Promise.resolve()
+  const prior=node('choices').children[0],plan=node('plan').textContent
+  node('alternatives').open=true
+  playOpening()
+  assert.equal(node('wait').textContent,'Aguardando o adversário…')
+  assert.equal(node('plan').textContent,plan)
+  assert.equal(node('hint').textContent,'a3 → b4')
+  assert(node('hint').disabled&&prior.disabled)
+  assert.equal(node('hint').hidden,false)
+  assert.equal(node('choices').children[0],prior)
+  await Promise.resolve();tick(3300)
+  assert.equal(node('wait').textContent,'Atualizando dicas…')
+  assert.equal(node('choices').children[0],prior)
+  assert(prior.disabled&&node('hint').disabled)
+  await Promise.resolve()
+  assert.equal(node('wait').textContent,'')
+  assert.notEqual(node('choices').children[0],prior)
+  assert(node('alternatives').open&&!node('hint').disabled)
   assert.notEqual(studies.at(-1),complete)
   assert(studies.at(-1).deep)
   node('undo').onclick();await Promise.resolve()
@@ -77,7 +93,13 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   
   node('board').querySelector('[data-square="'+at('a3')+'"]').onclick();
   node('board').querySelector('[data-square="'+at('b4')+'"]').onclick();
-  assert(old.stopped);old.onmessage({data:{error:true}});assert.equal(node("choices").children.length,0);await Promise.resolve();const count=animations.length;tick(2799);assert.equal(animations.length,count);
+  assert(old.stopped);old.onmessage({data:{error:true}});assert.equal(node("choices").children.length,2);assert(node("choices").children[0].disabled);await Promise.resolve();const count=animations.length;tick(2799);assert.equal(animations.length,count);
   node('undo').onclick();tick(6000);assert.equal(animations.length,count);assert.deepEqual(saved.current.state.board,initial());
+  node('new').onclick();await Promise.resolve()
+  assert(!studies.at(-1).deep)
+  playOpening();await Promise.resolve();tick(3300)
+  assert(node('hint').disabled&&!node('hint').hidden)
+  await Promise.resolve()
+  assert(!node('hint').disabled&&!node('hint').hidden)
  }finally{globalThis.setTimeout=real.setTimeout;globalThis.clearTimeout=real.clearTimeout;Date.now=real.now;globalThis.fetch=real.fetch}
 });

@@ -1,8 +1,8 @@
-import {renderDraw} from './draw.mjs?v=1.0.8'
-import {advice} from './coach.mjs?v=1.0.8';
-import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.8';
-import {lessons} from './lessons.mjs?v=1.0.8';
-const VERSION='1.0.8', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {renderDraw} from './draw.mjs?v=1.0.9'
+import {advice} from './coach.mjs?v=1.0.9';
+import {W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=1.0.9';
+import {lessons} from './lessons.mjs?v=1.0.9';
+const VERSION='1.0.9', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=['Iniciante absoluto','Iniciante','Casual','Intermediário','Intermediário avançado','Avançado','Especialista','Máximo'];
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved)data={...data,...saved,prefs:{...data.prefs,...saved.prefs}}}catch{}
@@ -15,7 +15,7 @@ function prefs(){data.prefs={...data.prefs,mode,level,speed};save()}
 function persist(){if(lesson===null&&!reviewing){data.current={state,trail,last,finished,mode};save()}}
 function say(t){$('feedback').textContent=t}
 function stop(){cancelTutor();serial++;if(worker)worker.terminate();worker=null;clearTimeout(aiTimer);aiTimer=null;if(animationHandle)animationHandle.cancel();animationHandle=null;animationPath=[];thinking=false;analysis=null;}
-function calc(s,isTeacher,cb){if(worker)worker.terminate();const id=++serial;worker=new Worker('./worker.mjs?v='+VERSION,{type:'module'});worker.onmessage=({data:r})=>{if(r.id!==serial)return;worker.terminate();worker=null;if(r.error){thinking=false;say('Não foi possível calcular, tente Analisar novamente');render();return}cb(r)};worker.onerror=()=>{if(id!==serial)return;thinking=false;say('O motor não respondeu, tente novamente');render()};worker.postMessage({id,state:s,level,teacher:isTeacher})}
+function calc(s,isTeacher,cb){if(worker)worker.terminate();const id=++serial;worker=new Worker('./worker.mjs?v='+VERSION,{type:'module'});worker.onmessage=({data:r})=>{if(r.id!==serial)return;worker.terminate();worker=null;if(r.error){thinking=false;cancelTutor();say('Não foi possível calcular, tente Analisar novamente');render();return}cb(r)};worker.onerror=()=>{if(id!==serial)return;thinking=false;cancelTutor();say('O motor não respondeu, tente novamente');render()};worker.postMessage({id,state:s,level,teacher:isTeacher})}
 const matches=(m,p)=>p.every((x,i)=>m.path[i]===x);
 const same=(a,b)=>a&&b&&a.path.join()===b.path.join()&&a.caps.join()===b.caps.join();
 function currentMoves(){return legal(state.board,state.side)}
@@ -34,19 +34,21 @@ function render(){
  $('status').textContent=end?(end.winner===0?'Empate: '+end.reason:(end.winner===W?'Brancas':'Vermelhas')+' venceram'):reviewing?'Revisão da partida':animationPath.length?'Computador jogando…':thinking?'Calculando…':(mode==='ai'&&state.side===W?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  if(finished||end){deepMode=false;updateMode()}
- $('flip').disabled=animationPath.length>0;$('undo').disabled=!trail.length||reviewing;$('hint').disabled=!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||finished||(!deepMode&&(thinking||!isHuman()));
+ $('flip').disabled=animationPath.length>0;$('undo').disabled=!trail.length||reviewing;$('hint').disabled=!analysis||!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||finished||(!deepMode&&(thinking||!isHuman()));
 }
 function grade(m,r){const best=r.ranked[0],actual=r.ranked.find(x=>same(x.move,m));if(!actual)return {label:'Legal',loss:0};const loss=Math.max(0,best.score-actual.score);return {label:loss<=5?'Melhor':loss<=25?'Boa':loss<=65?'Imprecisão':loss<=140?'Ruim':'Muito ruim',loss}}
-function commit(m,g=null){cancelTutor();const before=state;state=advance(state,m);trail.push({before,move:m,grade:g?.label||null});last=[...new Set(m.path)];selected=[];analysis=null;const end=outcome(state);if(lesson!==null){lessonMoves++;const target=lessons[lesson].target;const solved=target?m.path.map(square).join('')===target:(!g||g.loss<=25);if(solved){if(!data.done.includes(lesson))data.done.push(lesson);save();say(target?'Exercício concluído! '+lessons[lesson].title+' • '+lessons[lesson].solution:'Exercício concluído! '+(g?.label||'Jogada legal')+'. Volte a Aprender para seguir.');finished=true}else{say('Tente novamente: compare a resposta do adversário.');state=before;trail.pop();last=[];lessonMoves--}render();if(!finished)coach();return}
- if(end&&!finished){finished=true;data.games.unshift({date:new Date().toISOString(),winner:end.winner,reason:end.reason,mode,level,moves:trail.map(t=>({move:t.move,grade:t.grade}))});save()}
+function commit(m,g=null){cancelTutor(lesson!==null);const before=state;state=advance(state,m);trail.push({before,move:m,grade:g?.label||null});last=[...new Set(m.path)];selected=[];analysis=null;const end=outcome(state);if(lesson!==null){lessonMoves++;const target=lessons[lesson].target;const solved=target?m.path.map(square).join('')===target:(!g||g.loss<=25);if(solved){if(!data.done.includes(lesson))data.done.push(lesson);save();say(target?'Exercício concluído! '+lessons[lesson].title+' • '+lessons[lesson].solution:'Exercício concluído! '+(g?.label||'Jogada legal')+'. Volte a Aprender para seguir.');finished=true}else{say('Tente novamente: compare a resposta do adversário.');state=before;trail.pop();last=[];lessonMoves--}render();if(!finished)coach();return}
+ if(end&&!finished){cancelTutor();finished=true;data.games.unshift({date:new Date().toISOString(),winner:end.winner,reason:end.reason,mode,level,moves:trail.map(t=>({move:t.move,grade:t.grade}))});save()}
  persist();render();if(!end&&mode==='ai'&&state.side!==W)startComputer();else if(!end)coach()
 }
 const speeds={fast:{delay:450,step:180},normal:{delay:1500,step:300},slow:{delay:2800,step:500}};
 function startComputer(){
+ holdAdvice('Aguardando o adversário…')
+
  thinking=true;render();const started=Date.now(),timing=speeds[speed]||speeds.normal;
  calc(state,false,r=>{
   const id=serial;
-  if(!r.chosen){thinking=false;render();return}
+  if(!r.chosen){thinking=false;cancelTutor();render();return}
   aiTimer=setTimeout(()=>{aiTimer=null;if(id===serial)animateComputer(r.chosen,id,timing.step)},Math.max(0,timing.delay-(Date.now()-started)));
  });
 }
@@ -73,11 +75,19 @@ function updateMode(){
  $('analyze').textContent=deepMode?'Desativar análise':'Analisar'
  $('analyze').setAttribute('aria-pressed',String(deepMode))
 }
+// Keep the previous turn visible, but never use it to grade or select a move.
+function holdAdvice(message){
+ $('wait').textContent=message
+ $('teacher').dataset.pending=String(!!message)
+ $('hint').disabled=!!message
+ for(const button of $('choices').children)button.disabled=!!message
+}
 function cancelTutor(clear=true){
  tutor?.terminate()
  tutor=null
  updateMode()
  if(clear){
+  holdAdvice('')
   analysis=null
   for(const id of ['hint','alternatives','why','metrics'])$(id).hidden=true
   for(const id of ['choices','plan','alerts','line','analysisLabel'])$(id).replaceChildren()
@@ -85,11 +95,13 @@ function cancelTutor(clear=true){
  }
 }
 function previewMove(move){
- if(selected.length>1||thinking||finished||!isHuman())return
+ if(!analysis||selected.length>1||thinking||finished||!isHuman())return
  selected=[move.path[0]]
  render()
 }
 function drawAdvice(r){
+ if(!analysis)$('teacher').scrollTop=0
+ holdAdvice('')
  analysis=r
  const best=r.ranked[0], info=advice(state,r)
  const title=m=>m.path.map(square).join(' → ')
@@ -129,11 +141,11 @@ function drawAdvice(r){
 }
 function coach(deep=deepMode){
  if(!isHuman()||finished||thinking||tab!=='game'||outcome(state))return
- cancelTutor(!deep)
- updateMode()
+ cancelTutor(false)
+ if(!analysis)holdAdvice('Atualizando dicas…')
  $('analysisLabel').textContent=deep?'Analisando por até 15 s…':'Calculando dicas…'
  const job=tutor=new Worker('./study.mjs?v='+VERSION,{type:'module'})
- const fail=()=>{if(job===tutor){deepMode=false;cancelTutor(false);$('analysisLabel').textContent='Análise interrompida, tente novamente'}}
+ const fail=()=>{if(job===tutor){deepMode=false;cancelTutor(!analysis);$('analysisLabel').textContent='Análise interrompida, tente novamente'}}
  job.onerror=fail
  job.onmessage=({data:r})=>{
   if(job!==tutor)return
@@ -168,7 +180,7 @@ $('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!=='true')
 const wide=matchMedia('(min-width: 761px)')
 $('alternatives').open=wide.matches
 wide.addEventListener?.('change',e=>{$('alternatives').open=e.matches;menu(false)})
-function tabTo(t){menu(false);tab=t;if(t!=='game')cancelTutor();else if(!tutor&&!analysis)coach();document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='learn')renderLessons();if(t==='history')renderHistory()}
+function tabTo(t){menu(false);tab=t;if(t!=='game'&&!thinking)cancelTutor();else if(!tutor&&!analysis)coach();document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='learn')renderLessons();if(t==='history')renderHistory()}
 function renderLessons(){$('lessons').replaceChildren(...lessons.map((l,i)=>{const card=document.createElement('div');card.className='panel';const h=document.createElement('h2');h.textContent=l.title+(data.done.includes(i)?' ✓':'');const p=document.createElement('p');p.textContent=l.text;const b=document.createElement('button');b.textContent=data.done.includes(i)?'Praticar novamente':'Praticar';b.onclick=()=>openLesson(i);card.append(h,p,b);return card}))}
 function renderHistory(){const games=data.games.filter(g=>g.mode==='ai'),grades=games.flatMap(g=>g.moves.filter(m=>m.grade).map(m=>m.grade));$('stats').replaceChildren(...[['Partidas contra máquina',games.length],['Vitórias',games.filter(g=>g.winner===W).length],['Empates',games.filter(g=>g.winner===0).length],['Exercícios',data.done.length+' / '+lessons.length],['Jogadas boas ou melhores',grades.length?Math.round(100*grades.filter(g=>g==='Boa'||g==='Melhor').length/grades.length)+'%':'Sem dados']].map(([label,v])=>{const p=document.createElement('div');p.className='panel';const s=document.createElement('div');s.className='stat';s.textContent=v;p.append(s,label);return p}));$('games').replaceChildren(...data.games.slice(0,50).map(g=>{const p=document.createElement('div');p.className='panel';const text=document.createElement('p');text.textContent=new Date(g.date).toLocaleString('pt-BR')+' • '+(g.winner===0?'Empate':g.winner===W?'Brancas venceram':'Vermelhas venceram')+' • '+g.reason;const btn=document.createElement('button');btn.textContent='Rever lances';btn.onclick=()=>{stop();lesson=null;reviewing=true;finished=true;state=newState();trail=[];for(const t of g.moves){trail.push({before:state,...t});state=advance(state,t.move)}last=g.moves.at(-1)?.move.path||[];selected=[];tabTo('game');say('Revisão: '+trail.map(t=>notation(t.move)+(t.grade?' ('+t.grade+')':'')).join(' · '));render()};p.append(text,btn);return p}))}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tabTo(b.dataset.tab));

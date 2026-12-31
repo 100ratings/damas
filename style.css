@@ -123,3 +123,18 @@ aside details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
   #game .count{display:none}
  }
 }
+
+/* Mantém os controles no lugar, inclusive quando surgem novas variantes. */
+#game .coach{flex:none;height:clamp(300px,calc(100% - 155px),600px);overflow:auto;scrollbar-gutter:stable;overflow-anchor:none}
+#game .coach-head{min-height:44px}
+#wait{display:block;font-size:12px;line-height:16px;color:#386145}
+#wait:empty{display:none}
+#teacher[data-pending=true] #hint:after{content:'Dica anterior'}
+#teacher[data-pending=true] #hint,#teacher[data-pending=true] #choices button{opacity:.8;cursor:default}
+#teacher[data-pending=true] #analysisLabel{visibility:hidden}
+@media(max-width:480px){
+ #game .coach-head{min-height:38px}
+ #game #analyze{font-size:13px;padding-inline:6px}
+ #wait{font-size:11px}
+}
+@media(max-width:580px),(max-width:760px) and (orientation:portrait){#game .coach{height:400px}}
