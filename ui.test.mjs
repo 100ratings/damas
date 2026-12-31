@@ -8,6 +8,8 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   constructor(){this.children=[];this.dataset={};this.style={};this.classList={toggle(){}};this.value='';this.textContent='';this.hidden=false;}
   replaceChildren(...children){this.children=children}
   append(...children){this.children.push(...children)}
+  showModal(){this.open=true}
+  close(){this.open=false}
   setAttribute(){}
   querySelector(s){if(s==='.piece')return this.children.find(e=>e.className?.includes('piece'));return this.children.find(e=>String(e.dataset.square)===s.split('"')[1])}
   getBoundingClientRect(){const i=Number(this.dataset.square)||0;return {left:i%8*40,top:(i>>3)*40,width:40}}
@@ -18,10 +20,10 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  globalThis.document={getElementById:node,createElement:()=>new El(),querySelectorAll:()=>[]};
  globalThis.Option=class{constructor(text,value){this.textContent=text;this.value=value}};
  const start=newState(position({g7:-1,f6:1,d4:1,a1:1}),-1);
- let saved={games:[{moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:3,teacher:'off'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
+ let saved={games:[{moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:3,teacher:'off',starter:'human'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.10'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'1.0.11'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
@@ -101,5 +103,63 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
   assert(node('hint').disabled&&!node('hint').hidden)
   await Promise.resolve()
   assert(!node('hint').disabled&&!node('hint').hidden)
+  node('starter').value='alternate';node('starter').onchange()
+  node('new').onclick();await Promise.resolve()
+  assert.equal(saved.current.human,-1)
+  assert.equal(labels('files'),'hgfedcba')
+  assert.equal(node('bottomDisc').className,'disc red')
+  assert.equal(node('you').textContent,'Você')
+  tick(3300);await Promise.resolve()
+  assert.equal(saved.current.state.side,-1)
+  assert(node('undo').disabled)
+  assert(!node('hint').disabled)
+  const red=legal(saved.current.state.board,-1)[0]
+  for(const sq of red.path)node('board').querySelector('[data-square="'+sq+'"]').onclick()
+  await Promise.resolve();tick(3300);await Promise.resolve()
+  node('undo').onclick();await Promise.resolve()
+  assert.equal(saved.current.trail.length,1)
+  assert.equal(saved.current.state.side,-1)
+  node('new').onclick();await Promise.resolve()
+  assert.equal(saved.current.human,1)
+  assert.equal(labels('files'),'abcdefgh')
+  const loadGame=async(name,state,human)=>{
+   saved.current={state,human,trail:[],last:[],finished:false,mode:'ai'}
+   saved.lastHuman=human
+   await import('./app.mjs?'+name);await Promise.resolve()
+  }
+  await loadGame('win',newState(position({c5:-1,d4:1}),-1),-1)
+  const playSquares=(...squares)=>{for(const sq of squares)node('board').querySelector('[data-square="'+at(sq)+'"]').onclick()}
+  playSquares('c5','e3')
+  assert(node('result').open)
+  assert.equal(node('resultTitle').textContent,'Você ganhou!')
+  assert.equal(saved.games[0].human,-1)
+  assert.equal(saved.games[0].winner,-1)
+  node('reviewGame').onclick()
+  assert(!node('result').open)
+  assert.equal(node('next').disabled,false)
+  node('next').onclick()
+  assert(node('next').disabled)
+  assert.match(node('reviewLabel').textContent,/c5×e3/)
+  node('previous').onclick()
+  assert(node('previous').disabled)
+  node('exitReview').onclick()
+  assert(node('reviewTools').hidden)
+  assert.equal(saved.current.state.board[at('e3')],-1)
+  await loadGame('loss',newState(position({c3:1,d4:-1}),1),-1)
+  tick(3300)
+  assert.equal(node('resultTitle').textContent,'Você perdeu!')
+  node('again').onclick();await Promise.resolve()
+  assert.equal(saved.current.human,1)
+  assert.deepEqual(saved.current.state.board,initial())
+  const drawn=newState(position({a1:2,h6:-2}))
+  drawn.endCount=3
+  await loadGame('draw',drawn,1)
+  playSquares('a1','b2')
+  assert.equal(node('resultTitle').textContent,'Empate!')
+  assert.match(node('resultReason').textContent,/Limite/)
+  node('closeResult').onclick()
+  assert(!node('result').open)
+  node('starter').value='computer';node('starter').onchange()
+  for(let i=0;i<2;i++){node('new').onclick();assert.equal(saved.current.human,-1)}
  }finally{globalThis.setTimeout=real.setTimeout;globalThis.clearTimeout=real.clearTimeout;Date.now=real.now;globalThis.fetch=real.fetch}
 });

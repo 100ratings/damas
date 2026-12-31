@@ -138,3 +138,13 @@ aside details[open]>summary:after{transform:rotate(225deg);margin-top:7px}
  #wait{font-size:11px}
 }
 @media(max-width:580px),(max-width:760px) and (orientation:portrait){#game .coach{height:400px}}
+
+#result{width:min(360px,90vw);background:#fafbf5;color:var(--ink);padding:22px;border:1px solid #bdccba;border-radius:12px;text-align:center;box-shadow:0 14px 50px #102f2040}
+#result::backdrop{background:#142b20a3}
+#result h2{color:#224e32;font-size:25px;margin:0}
+#result p{margin:10px 0 18px}
+#result button{width:100%;margin-top:6px}
+#closeResult{background:transparent;border-color:transparent}
+#reviewTools .actions button{flex:auto;padding:7px}
+#reviewLabel{font-weight:600}
+#starterField{grid-column:1/-1}

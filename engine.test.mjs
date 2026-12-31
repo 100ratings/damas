@@ -17,3 +17,23 @@ test('sem jogada é derrota',()=>{let s=newState(position({a7:-1}));assert.equal
 test('todas as lições possuem lances legais',()=>{for(const l of lessons)assert(legal(l.board,1).length,l.title)});
 test('motor só escolhe lance legal em todos oito níveis',()=>{const s=newState(position({d4:1,c3:-1,h8:-1}));for(let i=1;i<=8;i++){let r=search(s,i);assert.equal(notation(r.chosen),'d4×b2')}});
 test('partida aleatória mantém invariantes',()=>{for(let g=0;g<15;g++){let s=newState();for(let i=0;i<150;i++){let m=legal(s.board,s.side);if(outcome(s,m))break;let chosen=m[Math.floor(Math.random()*m.length)];let n=advance(s,chosen);assert.equal(n.side,-s.side);assert.equal(s.board.filter(Boolean).length-n.board.filter(Boolean).length,chosen.caps.length);assert(n.board.every((p,i)=>!p||((i>>3)+(i&7))%2===1));s=n}}});
+
+import {chooseReply} from './engine.mjs'
+test('varia aberturas e evita respostas recentes sem sair do grupo permitido',()=>{
+ const ranked=[0,0,-3,-12,-110].map((score,i)=>({score,move:{path:[i,i+9]}}))
+ const choose=(level,recent=[],r=.999)=>chooseReply(ranked,level,recent,()=>r)
+ assert.equal(choose(1),ranked[4])
+ assert.equal(choose(5),ranked[3])
+ assert.equal(choose(7),ranked[2])
+ assert.equal(choose(8),ranked[1])
+ assert.equal(choose(8,[],0),ranked[0])
+ assert.equal(choose(8,['1,10']),ranked[0])
+ assert.equal(choose(8,['0,9','1,10']),ranked[1])
+})
+test('mantém vitórias forçadas e não inventa outra opção numa captura única',()=>{
+ const win={score:99997,move:{path:[1,2]}},later={score:99993,move:{path:[1,3]}}
+ for(let level=1;level<=8;level++){
+  assert.equal(chooseReply([win,later],level,['1,2']),win)
+  assert.equal(chooseReply([later],level,['1,3']),later)
+ }
+})
