@@ -42,11 +42,11 @@ import {levels,migrateLevel,evaluate} from './engine.mjs'
 test('migração e limite profissional',()=>{
  assert.deepEqual([1,2,3,4,5,6,7,8].map(migrateLevel),[1,1,2,3,3,4,4,5])
  assert.equal(levels[4].depth,Infinity)
- assert.equal(levels[4].ms,15000)
+ assert.deepEqual(levels.map(l=>l.ms),[40,150,450,1300,1600])
  const s=newState(),copy=structuredClone(s)
  let time=0
- const result=search(s,5,false,[],()=>time+=250)
- assert(time>=15000&&time<=15500)
+ const result=search(s,5,false,[],()=>time+=50)
+ assert(time>=1600&&time<=1700)
  assert(result.depth>1)
  assert.deepEqual(s,copy)
 })

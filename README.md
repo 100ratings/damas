@@ -44,7 +44,7 @@ O computador guarda localmente até 256 pares de posição e resposta e favorece
 
 ### Motor 2.0
 
-O nível Profissional faz aprofundamento iterativo com busca de variação principal por até 15 segundos, sem teto fixo de profundidade. Pode parar antes ao resolver uma posição, encontrar vitória ou só haver uma escolha. Só usa iterações completas. Os quatro níveis anteriores têm orçamentos de 80, 300, 1.000 e 3.500 ms. A velocidade da animação é independente do tempo de cálculo.
+O nível Profissional faz aprofundamento iterativo com busca de variação principal por até 1,6 segundo, sem teto fixo de profundidade. Pode parar antes ao resolver uma posição, encontrar vitória ou só haver uma escolha. Só usa iterações completas. Os quatro níveis anteriores têm orçamentos de 40, 150, 450 e 1.300 ms. A velocidade da animação é independente do tempo de cálculo.
 
 A avaliação inclui mobilidade diagonal, perigo de captura, apoio, pedras bloqueadas, caminhos de coroação e controle da diagonal principal em finais. O motor prolonga capturas obrigatórias e verifica o último turno dos limites de empate. Após movimentos reversíveis de dama, o histórico impede reaproveitar pontuações apenas pela disposição das peças. Em finais com empate comprovado, prefere preservar material se possível. Sem base exaustiva de finais nem classificação de força medida.
 

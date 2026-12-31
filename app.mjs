@@ -1,8 +1,8 @@
-import {renderDraw} from './draw.mjs?v=2.0.1'
-import {advice} from './coach.mjs?v=2.0.1';
-import {levels,migrateLevel,W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=2.0.1';
-import {lessons} from './lessons.mjs?v=2.0.1';
-const VERSION='2.0.1', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
+import {renderDraw} from './draw.mjs?v=2.0.2'
+import {advice} from './coach.mjs?v=2.0.2';
+import {levels,migrateLevel,W,initial,newState,legal,advance,outcome,square,notation,evaluate,play,key} from './engine.mjs?v=2.0.2';
+import {lessons} from './lessons.mjs?v=2.0.2';
+const VERSION='2.0.2', STORAGE='damas-escola-v1', $=id=>document.getElementById(id);
 const names=levels.map(l=>l.name)
 let data={prefs:{level:3,mode:'ai',speed:'normal'},games:[],done:[],current:null};
 try{const saved=JSON.parse(localStorage.getItem(STORAGE),(field,value)=>field!=='grade'?value:value==='Erro'?'Ruim':value==='Erro grave'?'Muito ruim':value);if(saved){
@@ -56,7 +56,7 @@ function render(){
  $('analyze').hidden=reviewing
  for(const id of ['mode','level','speed','starter'])$(id).disabled=reviewing
  renderDraw(state,end,$)
- $('status').textContent=reviewing?'Revisão da partida':end?resultTitle(end.winner):animationPath.length?'Computador jogando…':thinking?(level===5&&lesson===null?'Calculando • até 15 s':'Calculando…'):(mode==='ai'&&state.side===human?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
+ $('status').textContent=reviewing?'Revisão da partida':end?resultTitle(end.winner):animationPath.length?'Computador jogando…':thinking?'Calculando…':(mode==='ai'&&state.side===human?'Sua vez':(state.side===W?'Brancas':'Vermelhas')+' a jogar')+(ms[0]?.caps.length?' • Captura obrigatória: '+ms[0].caps.length:'');
  $('moves').textContent=trail.map((t,i)=>((i%2===0?Math.floor(i/2)+1+'. ':'')+notation(t.move)+(t.grade?' ['+t.grade+']':''))).join('   ')||'Nenhum lance';
  if(finished||end){deepMode=false;updateMode()}
  $('flip').disabled=animationPath.length>0;$('undo').disabled=!canUndo();$('hint').disabled=!analysis||!!end||finished||thinking||!isHuman();$('analyze').disabled=!!end||finished||(!deepMode&&(thinking||!isHuman()));

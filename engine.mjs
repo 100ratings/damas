@@ -96,11 +96,11 @@ export function evaluate(b,side){
  return score*side
 }
 export const levels=[
- {name:'Iniciante',depth:1,ms:80,margin:125},
- {name:'Amador',depth:3,ms:300,margin:35},
- {name:'Intermediário',depth:6,ms:1000,margin:12},
- {name:'Experiente',depth:10,ms:3500,margin:3},
- {name:'Profissional',depth:Infinity,ms:15000,margin:0}
+ {name:'Iniciante',depth:1,ms:40,margin:125},
+ {name:'Amador',depth:3,ms:150,margin:35},
+ {name:'Intermediário',depth:6,ms:450,margin:12},
+ {name:'Experiente',depth:10,ms:1300,margin:3},
+ {name:'Profissional',depth:Infinity,ms:1600,margin:0}
 ]
 export const migrateLevel=n=>[1,1,2,3,3,4,4,5][Number(n)-1]??3
 // A history of moves for this exact position only affects the opponent.

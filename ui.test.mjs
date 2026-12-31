@@ -23,7 +23,7 @@ test('interface: coordenadas, espera, animação, velocidade e cancelamento',asy
  let saved={games:[{level:7,moves:[{grade:'Erro'},{grade:'Erro grave'}]}],prefs:{mode:'ai',level:8,teacher:'off',starter:'human'},current:{state:start,trail:[],last:[],finished:false,mode:'ai'}};
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(k,v)=>saved=JSON.parse(v)};
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
- globalThis.fetch=async()=>({ok:true,json:async()=>({version:'2.0.1'})});
+ globalThis.fetch=async()=>({ok:true,json:async()=>({version:'2.0.2'})});
  globalThis.matchMedia=()=>({matches:false});
  Date.now=()=>clock;
  globalThis.setTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,at:clock+ms});return id};
